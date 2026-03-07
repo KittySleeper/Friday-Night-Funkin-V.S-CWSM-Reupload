@@ -1,0 +1,5 @@
+# Auto detect text files and perform LF normalization
+* text=unset
+*.flp filter=lfs diff=lfs merge=lfs -text
+*.fla filter=lfs diff=lfs merge=lfs -text
+*.sf2 filter=lfs diff=lfs merge=lfs -text

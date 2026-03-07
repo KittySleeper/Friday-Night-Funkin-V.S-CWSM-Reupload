@@ -1,0 +1,11 @@
+﻿// Reset camera scroll for this state
+FlxG.camera.scroll.set(0, 0);
+
+// Create an overlay camera for UI so it always renders above week items
+// BUT before the transition camera (transitions need to be on top)
+uiCamera = new FlxCamera();
+uiCamera.bgColor = 0x00000000; // transparent
+FlxG.cameras.add(uiCamera, false);
+
+// Tell transitions to use the default camera so they render above the UI camera
+CustomFadeTransition.nextCamera = FlxG.camera;

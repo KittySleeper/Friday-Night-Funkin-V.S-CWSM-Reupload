@@ -1,0 +1,62 @@
+MINECRAFT-THEMED FREEPLAY MENU - ASSET GUIDE
+=============================================
+
+Required Assets (place in assets/preload/images/mainmenu/Freeplay_assets/):
+
+1. room.png
+   - The animated background showing the Minecraft room with people
+   - This should be the full background layer
+   - Size: Recommended 1280x720 or larger
+   - Can be animated using XML/TXT sprite sheet if needed
+
+2. disc.png
+   - The record disc that appears in the center
+   - Should be a circular disc image
+   - Will rotate based on scrolling direction (45° per song change)
+   - The center point should be the disc's center for proper rotation
+   - Recommended size: 400x400 pixels (or similar square)
+
+3. jukebox.png
+   - The jukebox that appears in the foreground
+   - Acts as a parallax element (moves slightly based on selection)
+   - Should be positioned at the bottom of the screen
+   - Can include transparency for overlay effect
+   - Recommended: Design with bottom anchoring in mind
+
+OPTIONAL ENHANCEMENTS:
+----------------------
+
+For Animated Background (room.png):
+- Create room.xml sprite sheet for animation
+- Use sparrow/packer format
+- The code will automatically use it if present
+
+For Animated Disc:
+- You can create multiple disc colors/designs
+- Modify code to swap disc.loadGraphic() based on song
+
+For Better Parallax:
+- Create multiple layers (far background, mid, near)
+- Stack them with different parallax speeds
+
+
+POSITIONING NOTES:
+------------------
+- Song list appears on the left side (default Alphabet positioning)
+- Disc is centered on screen
+- Jukebox is bottom-centered with slight parallax
+- Score/difficulty text stays top-right (default)
+
+
+CURRENT BEHAVIOR:
+-----------------
+✓ Disc rotates 45° per song scroll (up/down)
+✓ Smooth lerp rotation animation
+✓ Jukebox has subtle parallax based on selection
+✓ Background room is static (can be made animated)
+
+
+TO MAKE BACKGROUND ANIMATED:
+-----------------------------
+Replace room.loadGraphic() with room.frames = Paths.getSparrowAtlas('mainmenu/Freeplay_assets/room');
+Then add room.animation.play('idle', true); or similar

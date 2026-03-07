@@ -1,0 +1,9 @@
+credits: JoltiaDev
+
+Color: #8a00c2
+
+withered effect: True
+
+disc texture: Disc
+
+disc back glow: True

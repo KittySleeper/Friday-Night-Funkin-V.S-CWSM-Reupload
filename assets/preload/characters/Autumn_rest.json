@@ -1,0 +1,89 @@
+{
+	"animations": [
+		{
+			"loop": false,
+			"offsets": [
+				0,
+				-20
+			],
+			"anim": "singLEFT",
+			"fps": 24,
+			"name": "left",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [
+				0,
+				-20
+			],
+			"anim": "singDOWN",
+			"fps": 24,
+			"name": "down",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [
+				0,
+				-20
+			],
+			"anim": "singUP",
+			"fps": 24,
+			"name": "up",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [
+				0,
+				-20
+			],
+			"anim": "singRIGHT",
+			"fps": 24,
+			"name": "right",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [
+				0,
+				-20
+			],
+			"anim": "danceLeft",
+			"fps": 24,
+			"name": "idle L",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [
+				0,
+				-20
+			],
+			"anim": "danceRight",
+			"fps": 24,
+			"name": "idle R",
+			"indices": []
+		}
+	],
+	"no_antialiasing": true,
+	"image": "characters/autumn_rest",
+	"position": [
+		0,
+		0
+	],
+	"healthicon": "Autumn",
+	"flip_x": false,
+	"healthbar_colors": [
+		138,
+		61,
+		32
+	],
+	"camera_position": [
+		181,
+		-120
+	],
+	"sing_duration": 4,
+	"scale": 1.6
+}

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="loading_skull.png">
+<SubTexture name="idle0000" x="0" y="0" width="44" height="54" frameX="-36" frameY="-6" frameWidth="100" frameHeight="100" />
+<SubTexture name="idle0001" x="44" y="0" width="46" height="48" frameX="-34" frameY="-13" frameWidth="100" frameHeight="100" />
+<SubTexture name="idle0002" x="0" y="54" width="48" height="47" frameX="-32" frameY="-14" frameWidth="100" frameHeight="100" />
+<SubTexture name="idle0003" x="48" y="54" width="55" height="41" frameX="-25" frameY="-19" frameWidth="100" frameHeight="100" />
+<SubTexture name="idle0004" x="0" y="101" width="57" height="41" frameX="-23" frameY="-19" frameWidth="100" frameHeight="100" />
+<SubTexture name="idle0005" x="57" y="101" width="55" height="36" frameX="-25" frameY="-25" frameWidth="100" frameHeight="100" />
+<SubTexture name="idle0006" x="0" y="142" width="54" height="31" frameX="-26" frameY="-30" frameWidth="100" frameHeight="100" />
+<SubTexture name="idle0007" x="54" y="142" width="48" height="27" frameX="-32" frameY="-33" frameWidth="100" frameHeight="100" />
+<SubTexture name="idle0008" x="0" y="173" width="42" height="52" frameX="-38" frameY="-8" frameWidth="100" frameHeight="100" />
+</TextureAtlas>

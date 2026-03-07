@@ -1,0 +1,20 @@
+{
+	"directory": "",
+	"defaultZoom": 1.7,
+	"isPixelStage": false,
+
+	"boyfriend": [130, 30],
+	"girlfriend": [400, 100],
+	"opponent": [-160, 25],
+	"hide_girlfriend": false,
+
+	"cobble_sky": [0, -30],
+	"cobble_clouds": [0, -30],
+	"cobble_mid": [0, -30],
+	"cobble_fore": [0, -30],
+
+	"camera_boyfriend": [700, 0],
+	"camera_opponent": [0, 0],
+	"camera_girlfriend": [0, 0],
+	"camera_speed": 1
+}

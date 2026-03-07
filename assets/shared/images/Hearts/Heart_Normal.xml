@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="Heart_Normal.png">
+<SubTexture name="blink0000" x="0" y="0" width="9" height="9" frameX="0" frameY="0" frameWidth="9" frameHeight="10" />
+<SubTexture name="blink0001" x="9" y="0" width="9" height="9" frameX="0" frameY="0" frameWidth="9" frameHeight="10" />
+<SubTexture name="empty0000" x="0" y="0" width="9" height="9" frameX="0" frameY="0" frameWidth="9" frameHeight="10" />
+<SubTexture name="full_heart0000" x="0" y="9" width="7" height="7" frameX="-1" frameY="-1" frameWidth="9" frameHeight="10" />
+<SubTexture name="half_heart0000" x="7" y="9" width="4" height="7" frameX="-1" frameY="-1" frameWidth="9" frameHeight="10" />
+</TextureAtlas>

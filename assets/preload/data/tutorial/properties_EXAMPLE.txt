@@ -1,0 +1,22 @@
+# Song Properties File
+# Format: key=value or key:value
+# Lines starting with # or // are comments
+
+# Background color (supports hex colors like #FF0000 or color names like RED, BLUE, etc.)
+bg_color=#663399
+
+# Text color for song display
+text_color=#FFFF00
+
+# Week title color
+week_color=#00FF00
+
+# Disc rotation speed (default is 15)
+disc_speed=25
+
+# Enable pulsing animation for song display (true/false)
+pulse=true
+
+# You can add your own custom properties here!
+# The system will store them in currentSongProperties Map
+# and you can access them via currentSongProperties.get('your_key')

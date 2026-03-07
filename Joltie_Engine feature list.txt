@@ -1,0 +1,33 @@
+things i wanna add/change:
+
+-animated title screen image support
+
+-new look to the chart editor
+
+-stage editor (like from psych 1.0)
+
+-customizable ui colors in chart editor
+
+-chart auto save/ctrl + s save feature (events will be ctrl + e + s)
+
+-ui movement changes
+
+-cool ui visuals
+
+-score counter on the left
+
+-mania note switcher (like you can add more or less notes through the chart editor)
+
+-cool pause menu revamp
+
+-freeplay song catagories
+
+-less main menu clutter (like remove the mods and donate sub menus)
+
+-
+
+-
+
+-
+
+-

@@ -1,0 +1,32 @@
+{
+	"storyName": "FREEPLAY!!!!!!",
+	"difficulties": "",
+	"hideFreeplay": false,
+	"weekBackground": "week1",
+	"freeplayColor": [
+		146,
+		113,
+		253
+	],
+	"weekBefore": "tutorial",
+	"startUnlocked": true,
+	"weekCharacters": [
+		"dad",
+		"bf",
+		"gf"
+	],
+	"songs": [
+		[
+			"exploration_legacy",
+			"dad",
+			[
+				146,
+				113,
+				253
+			]
+		]
+	],
+	"hideStoryMode": true,
+	"weekName": "play for free!!",
+	"hiddenUntilUnlocked": false
+}
