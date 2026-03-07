@@ -44,7 +44,7 @@ haxelib setup
 
 ```bash
 git clone https://github.com/autumniscoldlol/FNF-Vs-CWSM-Source-code.git
-cd JOLTIA_ENGINE_SOURCE
+cd VS_CWSM_ENGINE_SOURCE
 ```
 
 Install Haxe libs:
