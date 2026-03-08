@@ -2751,15 +2751,55 @@ class PlayState extends MusicBeatState
 				#end
 			}
 			// Auto-play a cutscene video if one exists for this song.
-			// Supported keys:
-			// - "<songId> cutscene" (ex: "exploration cutscene")
-			// - "<songPath>Cutscene" (ex: "explorationCutscene")
-			// - "<songId>Cutscene" (ex: "ExplorationCutscene")
-			var cutsceneKeys:Array<String> = [
-				songIdForCutscene + ' cutscene',
-				daSong + 'Cutscene',
-				songIdForCutscene + 'Cutscene'
-			];
+			// Supports classic names ("song cutscene", "songCutscene") plus
+			// underscore variants like "song_cutscene".
+			var cutsceneKeys:Array<String> = [];
+			inline function addCutsceneKey(key:String):Void
+			{
+				if (key == null) return;
+				var trimmed:String = key.trim();
+				if (trimmed.length < 1 || cutsceneKeys.contains(trimmed)) return;
+				cutsceneKeys.push(trimmed);
+			}
+
+			var baseNames:Array<String> = [];
+			inline function addBaseName(name:String):Void
+			{
+				if (name == null) return;
+				var trimmed:String = name.trim();
+				if (trimmed.length < 1 || baseNames.contains(trimmed)) return;
+				baseNames.push(trimmed);
+			}
+
+			addBaseName(songIdForCutscene);
+			addBaseName(daSong);
+			addBaseName(curSong);
+
+			for (base in baseNames.copy())
+			{
+				addBaseName(base.toLowerCase());
+				addBaseName(base.replace('-', ' '));
+				addBaseName(base.replace('-', '_'));
+				addBaseName(base.replace(' ', '-'));
+				addBaseName(base.replace(' ', '_'));
+			}
+
+			for (base in baseNames)
+			{
+				addCutsceneKey(base + ' cutscene');
+				addCutsceneKey(base + '_cutscene');
+				addCutsceneKey(base + 'Cutscene');
+			}
+
+			// Explicit aliases for underscore-based filenames used by this project.
+			switch (daSong)
+			{
+				case 'no-direction':
+					addCutsceneKey('no_direction_cutscene');
+				case 'cobble-creek':
+					addCutsceneKey('cobble_creek_cutscene');
+				default:
+			}
 			for (k in cutsceneKeys)
 			{
 				if (k != null && k.trim().length > 0 && videoKeyExists(k))
@@ -2834,7 +2874,14 @@ class PlayState extends MusicBeatState
 					tankIntro();
 
 				default:
-					startCountdown();
+					if (daSong == 'cobble-creek' && curStage == 'cobble-creek' && !cobbleIntroPlayed)
+					{
+						startCobbleCreekIntroPan();
+					}
+					else
+					{
+						startCountdown();
+					}
 			}
 			//seenCutscene = true; //XT
 		}
@@ -4245,7 +4292,6 @@ class PlayState extends MusicBeatState
 
 		if (curStage == 'cobble-creek')
 		{
-			cobbleIntroPlayed = true;
 			cobbleIntroPrepared = false;
 			cobbleIntroRunning = false;
 			syncCobbleBackgroundToBpm(true);
