@@ -319,6 +319,22 @@ class EditorPlayState extends MusicBeatState
 		return FlxSort.byValues(FlxSort.ASCENDING, Obj1.strumTime, Obj2.strumTime);
 	}
 
+	function sortByRenderOrder(Order:Int, Obj1:Note, Obj2:Note):Int
+	{
+		// Draw sustain notes after regular notes so sustains stay in front.
+		if (Obj1.isSustainNote != Obj2.isSustainNote)
+		{
+			return Obj1.isSustainNote ? 1 : -1;
+		}
+
+		var result:Int = FlxSort.byValues(Order, Obj1.y, Obj2.y);
+		if (result == 0)
+		{
+			result = FlxSort.byValues(Order, Obj1.strumTime, Obj2.strumTime);
+		}
+		return result;
+	}
+
 	private function endSong() {
 		LoadingState.loadAndSwitchState(new editors.ChartingState());
 	}
@@ -529,7 +545,7 @@ class EditorPlayState extends MusicBeatState
 
 		if (generatedMusic)
 		{
-			notes.sort(FlxSort.byY, ClientPrefs.downScroll ? FlxSort.ASCENDING : FlxSort.DESCENDING);
+			notes.sort(sortByRenderOrder, ClientPrefs.downScroll ? FlxSort.ASCENDING : FlxSort.DESCENDING);
 		}
 	}
 

@@ -954,7 +954,7 @@ class PlayState extends MusicBeatState
 
 		// Keep note draw order consistent with scroll direction.
 		if (notes != null) {
-			notes.sort(FlxSort.byY, ClientPrefs.downScroll ? FlxSort.ASCENDING : FlxSort.DESCENDING);
+			notes.sort(sortByRenderOrder, ClientPrefs.downScroll ? FlxSort.ASCENDING : FlxSort.DESCENDING);
 		}
 
 		// Re-position HUD elements that depend on scroll direction.
@@ -5213,6 +5213,22 @@ class PlayState extends MusicBeatState
 		return FlxSort.byValues(FlxSort.ASCENDING, Obj1.strumTime, Obj2.strumTime);
 	}
 
+	function sortByRenderOrder(Order:Int, Obj1:Note, Obj2:Note):Int
+	{
+		// Draw sustain notes after regular notes so sustains stay in front.
+		if (Obj1.isSustainNote != Obj2.isSustainNote)
+		{
+			return Obj1.isSustainNote ? 1 : -1;
+		}
+
+		var result:Int = FlxSort.byValues(Order, Obj1.y, Obj2.y);
+		if (result == 0)
+		{
+			result = FlxSort.byValues(Order, Obj1.strumTime, Obj2.strumTime);
+		}
+		return result;
+	}
+
 	public var skipArrowStartTween:Bool = false; //for lua
 	private function generateStaticArrows(player:Int):Void
 	{
@@ -8284,7 +8300,7 @@ class PlayState extends MusicBeatState
 
 		if (generatedMusic)
 		{
-			notes.sort(FlxSort.byY, ClientPrefs.downScroll ? FlxSort.ASCENDING : FlxSort.DESCENDING);
+			notes.sort(sortByRenderOrder, ClientPrefs.downScroll ? FlxSort.ASCENDING : FlxSort.DESCENDING);
 		}
 
 		// Ported Lua behavior: initialize camera move system on the first 4-beat tick.

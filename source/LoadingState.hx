@@ -15,6 +15,7 @@ import lime.utils.AssetLibrary;
 import lime.utils.AssetManifest;
 
 import haxe.io.Path;
+import flixel.graphics.FlxGraphic;
 
 class LoadingState extends MusicBeatState
 {
@@ -43,11 +44,60 @@ class LoadingState extends MusicBeatState
 	var funkay:FlxSprite;
 	var loadBar:FlxSprite;
 	var loadingSkull:FlxSprite;
+
+	private function getRandomLoadingImageGraphic():FlxGraphic
+	{
+		var keys:Array<String> = [];
+		for (assetPath in Assets.list())
+		{
+			var lowered:String = assetPath.toLowerCase();
+			var marker:String = '/images/loadingscreens/';
+			var idx:Int = lowered.indexOf(marker);
+			if (idx < 0)
+			{
+				marker = 'images/loadingscreens/';
+				idx = lowered.indexOf(marker);
+			}
+			if (idx < 0) continue;
+
+			var tail:String = assetPath.substr(idx + marker.length);
+			var ext:String = Path.extension(tail).toLowerCase();
+			if (ext != 'png') continue;
+
+			var stem:String = Path.withoutExtension(tail);
+			if (stem != null && stem.length > 0 && keys.indexOf(stem) < 0)
+			{
+				keys.push(stem);
+			}
+		}
+
+		if (keys.length > 0)
+		{
+			var chosenStem:String = keys[FlxG.random.int(0, keys.length - 1)];
+			var chosenKey:String = 'LoadingScreens/' + chosenStem;
+			var chosenGraphic:FlxGraphic = Paths.image(chosenKey, 'preload');
+			if (chosenGraphic == null) chosenGraphic = Paths.image(chosenKey);
+			if (chosenGraphic != null)
+			{
+				trace('Loading screen image: ' + chosenKey);
+				return chosenGraphic;
+			}
+		}
+
+		trace('Loading screen fallback: funkay');
+		var fallback:FlxGraphic = Paths.image('funkay', 'preload');
+		if (fallback == null) fallback = Paths.image('funkay');
+		return fallback;
+	}
+
 	override function create()
 	{
 		var bg:FlxSprite = new FlxSprite(0, 0).makeGraphic(FlxG.width, FlxG.height, 0xffcaff4d);
 		add(bg);
-		funkay = new FlxSprite(0, 0).loadGraphic(Paths.getPath('images/funkay.png', IMAGE));
+		funkay = new FlxSprite(0, 0);
+		var loadingGraphic:FlxGraphic = getRandomLoadingImageGraphic();
+		if (loadingGraphic != null) funkay.loadGraphic(loadingGraphic);
+		else funkay.loadGraphic(Paths.getPath('images/funkay.png', IMAGE));
 		funkay.setGraphicSize(0, FlxG.height);
 		funkay.updateHitbox();
 		funkay.antialiasing = ClientPrefs.globalAntialiasing;

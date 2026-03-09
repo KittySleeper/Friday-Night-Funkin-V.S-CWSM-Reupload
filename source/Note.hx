@@ -21,10 +21,14 @@ typedef EventNote = {
 
 class Note extends FlxSprite
 {
-	static inline var SUSTAIN_THIN_SCALE:Float = 0.85;
-	static inline var SUSTAIN_BODY_LENGTH_MULT:Float = 4.35;
-	static inline var SUSTAIN_ENDCAP_LENGTH_MULT:Float = 0.7;
-	static inline var SUSTAIN_ENDCAP_Y_OFFSET:Float = 1;
+	static inline var SUSTAIN_THIN_SCALE:Float = 0.7;
+	static inline var SUSTAIN_BODY_LENGTH_MULT:Float = 18;
+	static inline var SUSTAIN_ENDCAP_LENGTH_MULT:Float = 3;
+	static inline var SUSTAIN_ENDCAP_Y_OFFSET:Float = 19.5;
+	static inline var SUSTAIN_PIXEL_X_OFFSET_PLAYER:Float = 30;
+	static inline var SUSTAIN_PIXEL_X_OFFSET_OPPONENT:Float = SUSTAIN_PIXEL_X_OFFSET_PLAYER;
+	static inline var SUSTAIN_ARROWSKIN_X_OFFSET_PLAYER:Float = 20;
+	static inline var SUSTAIN_ARROWSKIN_X_OFFSET_OPPONENT:Float = SUSTAIN_ARROWSKIN_X_OFFSET_PLAYER;
 	public var extraData:Map<String,Dynamic> = [];
 
 	public var strumTime:Float = 0;
@@ -103,6 +107,7 @@ class Note extends FlxSprite
 	public var hitsoundDisabled:Bool = false;
 	public var sustainEndScaleApplied:Bool = false;
 	public var sustainEndYOffsetApplied:Bool = false;
+	public var sustainPreEndScaleY:Float = 1;
 
 	private function set_multSpeed(value:Float):Float {
 		resizeByRatio(value / multSpeed);
@@ -234,23 +239,24 @@ class Note extends FlxSprite
 
 			offsetX -= width / 2;
 
-			if (PlayState.isPixelStage)
-				offsetX += 30;
-			else if (usesArrowSkins)
-				offsetX += 28;
+			offsetX += getSustainSideXShift();
 
 			if (prevNote.isSustainNote)
 			{
 				prevNote.animation.play(colArray[prevNote.noteData % 4] + 'hold');
 				if(prevNote.sustainEndYOffsetApplied)
 				{
-					var prevEndcapYShift:Float = prevNote.flipY ? SUSTAIN_ENDCAP_Y_OFFSET : -SUSTAIN_ENDCAP_Y_OFFSET;
+					var prevBaseYShift:Float = prevNote.getSustainEndcapYShift();
+					var prevEndcapYShift:Float = prevNote.flipY ? prevBaseYShift : -prevBaseYShift;
 					prevNote.offsetY -= prevEndcapYShift;
 					prevNote.sustainEndYOffsetApplied = false;
 				}
 				if(prevNote.sustainEndScaleApplied && SUSTAIN_ENDCAP_LENGTH_MULT != 0)
 				{
-					prevNote.scale.y /= SUSTAIN_ENDCAP_LENGTH_MULT;
+					if(prevNote.sustainPreEndScaleY > 0)
+						prevNote.scale.y = prevNote.sustainPreEndScaleY;
+					else
+						prevNote.scale.y /= SUSTAIN_ENDCAP_LENGTH_MULT;
 					prevNote.sustainEndScaleApplied = false;
 				}
 
@@ -260,9 +266,14 @@ class Note extends FlxSprite
 					prevNote.scale.y *= PlayState.instance.songSpeed;
 				}
 
-				if(PlayState.isPixelStage || (usesArrowSkins && prevNote.usesArrowSkins)) {
+				if(PlayState.isPixelStage || usesArrowSkins || prevNote.usesArrowSkins) {
 					prevNote.scale.y *= 1.19;
-					prevNote.scale.y *= (6 / height); //Auto adjust note size
+					var sustainHeightForAdjust:Float = prevNote.height;
+					if (sustainHeightForAdjust <= 0) sustainHeightForAdjust = height;
+					if (sustainHeightForAdjust > 0)
+					{
+						prevNote.scale.y *= (6 / sustainHeightForAdjust); // Auto adjust note size
+					}
 					prevNote.scale.y *= SUSTAIN_BODY_LENGTH_MULT;
 				}
 				prevNote.updateHitbox();
@@ -275,9 +286,11 @@ class Note extends FlxSprite
 			}
 			if(PlayState.isPixelStage || usesArrowSkins)
 			{
-				var endcapYShift:Float = flipY ? SUSTAIN_ENDCAP_Y_OFFSET : -SUSTAIN_ENDCAP_Y_OFFSET;
+				var baseYShift:Float = getSustainEndcapYShift();
+				var endcapYShift:Float = flipY ? baseYShift : -baseYShift;
 				offsetY += endcapYShift;
 				sustainEndYOffsetApplied = true;
+				sustainPreEndScaleY = scale.y;
 				scale.y *= SUSTAIN_ENDCAP_LENGTH_MULT;
 				sustainEndScaleApplied = true;
 				updateHitbox();
@@ -303,6 +316,24 @@ class Note extends FlxSprite
 		scale.x *= SUSTAIN_THIN_SCALE;
 		updateHitbox();
 		offsetX += (oldW - width) * 0.5;
+	}
+
+	private inline function getSustainEndcapYShift():Float
+	{
+		// Keep this fixed so endcaps stay attached even with aggressive sustain body multipliers.
+		return SUSTAIN_ENDCAP_Y_OFFSET;
+	}
+
+	private inline function getSustainSideXShift():Float
+	{
+		var isPlayerSide:Bool = (prevNote != null) ? prevNote.mustPress : mustPress;
+		if (PlayState.isPixelStage)
+			return isPlayerSide ? SUSTAIN_PIXEL_X_OFFSET_PLAYER : SUSTAIN_PIXEL_X_OFFSET_OPPONENT;
+
+		if (usesArrowSkins)
+			return isPlayerSide ? SUSTAIN_ARROWSKIN_X_OFFSET_PLAYER : SUSTAIN_ARROWSKIN_X_OFFSET_OPPONENT;
+
+		return 0;
 	}
 
 	var lastNoteOffsetXForPixelAutoAdjusting:Float = 0;
@@ -356,7 +387,6 @@ class Note extends FlxSprite
 		}
 		var sustainSheet:String = (sustainSheetCandidates.length > 0) ? sustainSheetCandidates[0] : '';
 
-		var lastScaleX:Float = scale.x;
 		var lastScaleY:Float = scale.y;
 		// Allow non-XML note skins placed in assets/shared/images/ArrowSkins/
 		// These are treated like the pixelUI sliced spritesheets (4x5 for taps, 4x2 for sustains).
@@ -377,8 +407,6 @@ class Note extends FlxSprite
 		var arrowSkinsKey:String = 'ArrowSkins/' + arrowSkinSheet;
 		var arrowSkinsAsset:String = Paths.getPath('images/' + arrowSkinsKey + '.png', IMAGE, 'shared');
 		var useArrowSkins:Bool = OpenFlAssets.exists(arrowSkinsAsset, IMAGE);
-		var sustainStretch:Float = 1;
-		if (isSustainNote) sustainStretch = (lastScaleX != 0) ? (lastScaleY / lastScaleX) : 1;
 		usesArrowSkins = useArrowSkins;
 		if(useArrowSkins) {
 			if(isSustainNote) {
@@ -399,9 +427,6 @@ class Note extends FlxSprite
 			antialiasing = false;
 
 			if(isSustainNote) {
-				// Keep sustain piece/endcap proportion when reloading ArrowSkins sustains.
-				scale.y *= sustainStretch;
-				lastScaleY = scale.y;
 				offsetX += lastNoteOffsetXForPixelAutoAdjusting;
 				lastNoteOffsetXForPixelAutoAdjusting = (width - 7) * (PlayState.daPixelZoom / 2);
 				offsetX -= lastNoteOffsetXForPixelAutoAdjusting;
