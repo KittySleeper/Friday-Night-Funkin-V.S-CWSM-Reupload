@@ -642,6 +642,10 @@ class ChartingState extends MusicBeatState
 				bpm: 150.0,
 				needsVoices: true,
 				arrowSkin: '',
+				playerArrowSkin: '',
+				playerArrowSkinEnds: '',
+				opponentArrowSkin: '',
+				opponentArrowSkinEnds: '',
 				splashSkin: 'noteSplashes',//idk it would crash if i didn't
 				player1: 'bf',
 				player2: 'dad',
@@ -653,6 +657,8 @@ class ChartingState extends MusicBeatState
 			addSection();
 			PlayState.SONG = _song;
 		}
+
+		ensureSongSkinFields();
 
 		// Paths.clearMemory();
 
@@ -833,7 +839,7 @@ class ChartingState extends MusicBeatState
 
 		strumLineNotes = new FlxTypedGroup<StrumNote>();
 		for (i in 0...8){
-			var note:StrumNote = new StrumNote(getXFromNoteDataFull(i), strumLine.y, i % 4, 0);
+			var note:StrumNote = new StrumNote(getXFromNoteDataFull(i), strumLine.y, i % 4, (i > 3) ? 1 : 0);
 			note.setGraphicSize(GRID_SIZE, GRID_SIZE);
 			note.updateHitbox();
 			note.playAnim('static', true);
@@ -958,10 +964,71 @@ class ChartingState extends MusicBeatState
 	var UI_songTitle:FlxUIInputText;
 	var noteSkinInputText:FlxUIInputText;
 	var noteSplashesInputText:FlxUIInputText;
+	var opponentNoteSkinInputText:FlxUIInputText;
+	var opponentEndsSkinInputText:FlxUIInputText;
+	var playerNoteSkinInputText:FlxUIInputText;
+	var playerEndsSkinInputText:FlxUIInputText;
 	var stageDropDown:FlxUIDropDownMenuCustom;
 	var sliderRate:FlxUISlider;
+
+	private inline function safeSongSkin(value:String):String
+	{
+		return (value == null) ? '' : value;
+	}
+
+	private function ensureSongSkinFields():Void
+	{
+		if(_song.arrowSkin == null) _song.arrowSkin = '';
+		if(_song.splashSkin == null || _song.splashSkin.length < 1) _song.splashSkin = 'noteSplashes';
+		if(_song.playerArrowSkin == null) _song.playerArrowSkin = '';
+		if(_song.playerArrowSkinEnds == null) _song.playerArrowSkinEnds = '';
+		if(_song.opponentArrowSkin == null) _song.opponentArrowSkin = '';
+		if(_song.opponentArrowSkinEnds == null) _song.opponentArrowSkinEnds = '';
+	}
+
+	private inline function getChartArrowSkinForSide(isPlayerSide:Bool):String
+	{
+		var sideSkin:String = safeSongSkin(isPlayerSide ? _song.playerArrowSkin : _song.opponentArrowSkin);
+		if(sideSkin.length > 0) return sideSkin;
+
+		var fallbackSkin:String = safeSongSkin(_song.arrowSkin);
+		if(fallbackSkin.length > 0) return fallbackSkin;
+
+		return 'NOTE_assets-pixel';
+	}
+
+	private inline function getChartSustainSkinForSide(isPlayerSide:Bool):String
+	{
+		var sideEnds:String = safeSongSkin(isPlayerSide ? _song.playerArrowSkinEnds : _song.opponentArrowSkinEnds);
+		if(sideEnds.length > 0) return sideEnds;
+
+		var sideSkin:String = safeSongSkin(isPlayerSide ? _song.playerArrowSkin : _song.opponentArrowSkin);
+		if(sideSkin.length > 0) return sideSkin + 'ENDS';
+
+		return '';
+	}
+
+	private inline function applyChartSideSkins(note:Note, isPlayerSide:Bool):Void
+	{
+		if(note == null || note.noteData < 0) return;
+		note.texture = getChartArrowSkinForSide(isPlayerSide);
+		note.sustainTexture = getChartSustainSkinForSide(isPlayerSide);
+	}
+
+	private function refreshChartStrumSkins():Void
+	{
+		if(strumLineNotes == null) return;
+		for(i in 0...strumLineNotes.members.length)
+		{
+			var strum:StrumNote = strumLineNotes.members[i];
+			if(strum != null) strum.texture = getChartArrowSkinForSide(i > 3);
+		}
+	}
+
 	function addSongUI():Void
 	{
+		ensureSongSkinFields();
+
 		UI_songTitle = new FlxUIInputText(10, 10, 70, _song.song, 8);
 		blockPressWhileTypingOn.push(UI_songTitle);
 
@@ -1176,16 +1243,35 @@ class ChartingState extends MusicBeatState
 		stageDropDown.selectedLabel = _song.stage;
 		blockPressWhileScrolling.push(stageDropDown);
 
-		var skin = PlayState.SONG.arrowSkin;
+		var skin = _song.arrowSkin;
 		if(skin == null) skin = '';
-		noteSkinInputText = new FlxUIInputText(player2DropDown.x, player2DropDown.y + 50, 150, skin, 8);
+		var noteFieldsY:Float = player2DropDown.y + 35;
+		noteSkinInputText = new FlxUIInputText(player2DropDown.x, noteFieldsY, 130, skin, 8);
 		blockPressWhileTypingOn.push(noteSkinInputText);
 
-		noteSplashesInputText = new FlxUIInputText(noteSkinInputText.x, noteSkinInputText.y + 35, 150, _song.splashSkin, 8);
+		noteSplashesInputText = new FlxUIInputText(noteSkinInputText.x + 145, noteFieldsY, 130, _song.splashSkin, 8);
 		blockPressWhileTypingOn.push(noteSplashesInputText);
 
-		var reloadNotesButton:FlxButton = new FlxButton(noteSplashesInputText.x + 5, noteSplashesInputText.y + 20, 'Change Notes', function() {
+		opponentNoteSkinInputText = new FlxUIInputText(noteSkinInputText.x, noteFieldsY + 30, 130, safeSongSkin(_song.opponentArrowSkin), 8);
+		blockPressWhileTypingOn.push(opponentNoteSkinInputText);
+
+		playerNoteSkinInputText = new FlxUIInputText(noteSplashesInputText.x, noteFieldsY + 30, 130, safeSongSkin(_song.playerArrowSkin), 8);
+		blockPressWhileTypingOn.push(playerNoteSkinInputText);
+
+		opponentEndsSkinInputText = new FlxUIInputText(noteSkinInputText.x, noteFieldsY + 60, 130, safeSongSkin(_song.opponentArrowSkinEnds), 8);
+		blockPressWhileTypingOn.push(opponentEndsSkinInputText);
+
+		playerEndsSkinInputText = new FlxUIInputText(noteSplashesInputText.x, noteFieldsY + 60, 130, safeSongSkin(_song.playerArrowSkinEnds), 8);
+		blockPressWhileTypingOn.push(playerEndsSkinInputText);
+
+		var reloadNotesButton:FlxButton = new FlxButton(noteSkinInputText.x + 75, noteFieldsY + 90, 'Change Notes', function() {
 			_song.arrowSkin = noteSkinInputText.text;
+			_song.splashSkin = noteSplashesInputText.text;
+			_song.opponentArrowSkin = opponentNoteSkinInputText.text;
+			_song.opponentArrowSkinEnds = opponentEndsSkinInputText.text;
+			_song.playerArrowSkin = playerNoteSkinInputText.text;
+			_song.playerArrowSkinEnds = playerEndsSkinInputText.text;
+			refreshChartStrumSkins();
 			updateGrid();
 		});
 
@@ -1210,6 +1296,10 @@ class ChartingState extends MusicBeatState
 		tab_group_song.add(reloadNotesButton);
 		tab_group_song.add(noteSkinInputText);
 		tab_group_song.add(noteSplashesInputText);
+		tab_group_song.add(opponentNoteSkinInputText);
+		tab_group_song.add(opponentEndsSkinInputText);
+		tab_group_song.add(playerNoteSkinInputText);
+		tab_group_song.add(playerEndsSkinInputText);
 		tab_group_song.add(new FlxText(stepperBPM.x, stepperBPM.y - 15, 0, 'Song BPM:'));
 		tab_group_song.add(new FlxText(stepperBPM.x + 100, stepperBPM.y - 15, 0, 'Song Offset:'));
 		tab_group_song.add(new FlxText(stepperSpeed.x, stepperSpeed.y - 15, 0, 'Song Speed:'));
@@ -1217,8 +1307,12 @@ class ChartingState extends MusicBeatState
 		tab_group_song.add(new FlxText(gfVersionDropDown.x, gfVersionDropDown.y - 15, 0, 'Girlfriend:'));
 		tab_group_song.add(new FlxText(player1DropDown.x, player1DropDown.y - 15, 0, 'Boyfriend:'));
 		tab_group_song.add(new FlxText(stageDropDown.x, stageDropDown.y - 15, 0, 'Stage:'));
-		tab_group_song.add(new FlxText(noteSkinInputText.x, noteSkinInputText.y - 15, 0, 'Note Texture:'));
+		tab_group_song.add(new FlxText(noteSkinInputText.x, noteSkinInputText.y - 15, 0, 'Global Note Texture:'));
 		tab_group_song.add(new FlxText(noteSplashesInputText.x, noteSplashesInputText.y - 15, 0, 'Note Splashes Texture:'));
+		tab_group_song.add(new FlxText(opponentNoteSkinInputText.x, opponentNoteSkinInputText.y - 15, 0, 'Opponent Note Texture:'));
+		tab_group_song.add(new FlxText(playerNoteSkinInputText.x, playerNoteSkinInputText.y - 15, 0, 'Player Note Texture:'));
+		tab_group_song.add(new FlxText(opponentEndsSkinInputText.x, opponentEndsSkinInputText.y - 15, 0, 'Opponent End Texture:'));
+		tab_group_song.add(new FlxText(playerEndsSkinInputText.x, playerEndsSkinInputText.y - 15, 0, 'Player End Texture:'));
 		tab_group_song.add(player2DropDown);
 		tab_group_song.add(gfVersionDropDown);
 		tab_group_song.add(player1DropDown);
@@ -2170,6 +2264,21 @@ class ChartingState extends MusicBeatState
 		else if(id == FlxUIInputText.CHANGE_EVENT && (sender is FlxUIInputText)) {
 			if(sender == noteSplashesInputText) {
 				_song.splashSkin = noteSplashesInputText.text;
+			}
+			else if(sender == noteSkinInputText) {
+				_song.arrowSkin = noteSkinInputText.text;
+			}
+			else if(sender == opponentNoteSkinInputText) {
+				_song.opponentArrowSkin = opponentNoteSkinInputText.text;
+			}
+			else if(sender == opponentEndsSkinInputText) {
+				_song.opponentArrowSkinEnds = opponentEndsSkinInputText.text;
+			}
+			else if(sender == playerNoteSkinInputText) {
+				_song.playerArrowSkin = playerNoteSkinInputText.text;
+			}
+			else if(sender == playerEndsSkinInputText) {
+				_song.playerArrowSkinEnds = playerEndsSkinInputText.text;
 			}
 			else if(curSelectedNote != null)
 			{
@@ -3487,6 +3596,17 @@ class ChartingState extends MusicBeatState
 
 		var note:Note = new Note(daStrumTime, daNoteInfo % 4, null, null, true);
 		if(daSus != null) { //Common note
+			var secIndex:Int = curSec + (isNextSection ? 1 : 0);
+			if(secIndex < 0 || secIndex >= _song.notes.length) secIndex = curSec;
+
+			var gottaHitNote:Bool = _song.notes[secIndex].mustHitSection;
+			if(daNoteInfo > 3)
+			{
+				gottaHitNote = !gottaHitNote;
+			}
+			note.mustPress = gottaHitNote;
+			applyChartSideSkins(note, note.mustPress);
+
 			if(!Std.isOfType(i[3], String)) //Convert old note type to new note type format
 			{
 				i[3] = noteTypeIntMap.get(i[3]);

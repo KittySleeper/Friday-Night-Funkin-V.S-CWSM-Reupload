@@ -148,6 +148,46 @@ class PlayState extends MusicBeatState
 	public static var storyPlaylist:Array<String> = [];
 	public static var storyDifficulty:Int = 1;
 
+	private static function sanitizeSongSkin(value:String):String
+	{
+		if(value == null) return '';
+		return value.trim();
+	}
+
+	public static function getArrowSkinForSide(isPlayerSide:Bool):String
+	{
+		var sideSkin:String = '';
+		if(SONG != null)
+		{
+			sideSkin = sanitizeSongSkin(isPlayerSide ? SONG.playerArrowSkin : SONG.opponentArrowSkin);
+			if(sideSkin.length > 0) return sideSkin;
+
+			var fallbackSkin:String = sanitizeSongSkin(SONG.arrowSkin);
+			if(fallbackSkin.length > 0) return fallbackSkin;
+		}
+		return 'NOTE_assets-pixel';
+	}
+
+	public static function getArrowSustainSkinForSide(isPlayerSide:Bool):String
+	{
+		if(SONG != null)
+		{
+			var sideEndsSkin:String = sanitizeSongSkin(isPlayerSide ? SONG.playerArrowSkinEnds : SONG.opponentArrowSkinEnds);
+			if(sideEndsSkin.length > 0) return sideEndsSkin;
+
+			var sideSkin:String = sanitizeSongSkin(isPlayerSide ? SONG.playerArrowSkin : SONG.opponentArrowSkin);
+			if(sideSkin.length > 0) return sideSkin + 'ENDS';
+		}
+		return '';
+	}
+
+	public static function applySideSkinsToNote(note:Note, isPlayerSide:Bool):Void
+	{
+		if(note == null || note.noteData < 0) return;
+		note.texture = getArrowSkinForSide(isPlayerSide);
+		note.sustainTexture = getArrowSustainSkinForSide(isPlayerSide);
+	}
+
 	#if desktop
 	private static var baseWindowTitle:String = null;
 	private var windowTitleSong:String = null;
@@ -5031,6 +5071,7 @@ class PlayState extends MusicBeatState
 
 				var swagNote:Note = new Note(daStrumTime, daNoteData, oldNote);
 				swagNote.mustPress = gottaHitNote;
+				PlayState.applySideSkinsToNote(swagNote, swagNote.mustPress);
 				swagNote.sustainLength = songNotes[2];
 				swagNote.gfNote = (section.gfSection && (songNotes[1]<4));
 				swagNote.noteType = songNotes[3];
@@ -5051,6 +5092,7 @@ class PlayState extends MusicBeatState
 
 						var sustainNote:Note = new Note(daStrumTime + (Conductor.stepCrochet * susNote) + (Conductor.stepCrochet / FlxMath.roundDecimal(songSpeed, 2)), daNoteData, oldNote, true);
 						sustainNote.mustPress = gottaHitNote;
+						PlayState.applySideSkinsToNote(sustainNote, sustainNote.mustPress);
 						sustainNote.gfNote = (section.gfSection && (songNotes[1]<4));
 						sustainNote.noteType = swagNote.noteType;
 						sustainNote.scrollFactor.set();

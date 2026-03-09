@@ -22,6 +22,9 @@ typedef EventNote = {
 class Note extends FlxSprite
 {
 	static inline var SUSTAIN_THIN_SCALE:Float = 0.85;
+	static inline var SUSTAIN_BODY_LENGTH_MULT:Float = 4.35;
+	static inline var SUSTAIN_ENDCAP_LENGTH_MULT:Float = 0.7;
+	static inline var SUSTAIN_ENDCAP_Y_OFFSET:Float = 1;
 	public var extraData:Map<String,Dynamic> = [];
 
 	public var strumTime:Float = 0;
@@ -90,6 +93,7 @@ class Note extends FlxSprite
 	public var ratingDisabled:Bool = false;
 
 	public var texture(default, set):String = null;
+	public var sustainTexture(default, set):String = '';
 
 	public var noAnimation:Bool = false;
 	public var noMissAnimation:Bool = false;
@@ -97,6 +101,8 @@ class Note extends FlxSprite
 	public var distance:Float = 2000; //plan on doing scroll directions soon -bb
 
 	public var hitsoundDisabled:Bool = false;
+	public var sustainEndScaleApplied:Bool = false;
+	public var sustainEndYOffsetApplied:Bool = false;
 
 	private function set_multSpeed(value:Float):Float {
 		resizeByRatio(value / multSpeed);
@@ -120,6 +126,17 @@ class Note extends FlxSprite
 		}
 		texture = value;
 		return value;
+	}
+
+	private function set_sustainTexture(value:String):String {
+		if(value == null) value = '';
+		if(sustainTexture != value) {
+			sustainTexture = value;
+			if(isSustainNote && noteData > -1) {
+				reloadNote('', texture);
+			}
+		}
+		return sustainTexture;
 	}
 
 	private function set_noteType(value:String):String {
@@ -217,12 +234,25 @@ class Note extends FlxSprite
 
 			offsetX -= width / 2;
 
-			if (PlayState.isPixelStage || usesArrowSkins)
+			if (PlayState.isPixelStage)
 				offsetX += 30;
+			else if (usesArrowSkins)
+				offsetX += 28;
 
 			if (prevNote.isSustainNote)
 			{
 				prevNote.animation.play(colArray[prevNote.noteData % 4] + 'hold');
+				if(prevNote.sustainEndYOffsetApplied)
+				{
+					var prevEndcapYShift:Float = prevNote.flipY ? SUSTAIN_ENDCAP_Y_OFFSET : -SUSTAIN_ENDCAP_Y_OFFSET;
+					prevNote.offsetY -= prevEndcapYShift;
+					prevNote.sustainEndYOffsetApplied = false;
+				}
+				if(prevNote.sustainEndScaleApplied && SUSTAIN_ENDCAP_LENGTH_MULT != 0)
+				{
+					prevNote.scale.y /= SUSTAIN_ENDCAP_LENGTH_MULT;
+					prevNote.sustainEndScaleApplied = false;
+				}
 
 				prevNote.scale.y *= Conductor.stepCrochet / 100 * 1.05;
 				if(PlayState.instance != null)
@@ -230,12 +260,10 @@ class Note extends FlxSprite
 					prevNote.scale.y *= PlayState.instance.songSpeed;
 				}
 
-				if(PlayState.isPixelStage) {
+				if(PlayState.isPixelStage || (usesArrowSkins && prevNote.usesArrowSkins)) {
 					prevNote.scale.y *= 1.19;
 					prevNote.scale.y *= (6 / height); //Auto adjust note size
-				} else if (usesArrowSkins && prevNote.usesArrowSkins) {
-					// Small overlap helps avoid visible seams between sustain pieces.
-					prevNote.scale.y *= 1.2;
+					prevNote.scale.y *= SUSTAIN_BODY_LENGTH_MULT;
 				}
 				prevNote.updateHitbox();
 				// prevNote.setGraphicSize();
@@ -243,6 +271,15 @@ class Note extends FlxSprite
 
 			if(PlayState.isPixelStage) {
 				scale.y *= PlayState.daPixelZoom;
+				updateHitbox();
+			}
+			if(PlayState.isPixelStage || usesArrowSkins)
+			{
+				var endcapYShift:Float = flipY ? SUSTAIN_ENDCAP_Y_OFFSET : -SUSTAIN_ENDCAP_Y_OFFSET;
+				offsetY += endcapYShift;
+				sustainEndYOffsetApplied = true;
+				scale.y *= SUSTAIN_ENDCAP_LENGTH_MULT;
+				sustainEndScaleApplied = true;
 				updateHitbox();
 			}
 		} else if(!isSustainNote) {
@@ -279,7 +316,10 @@ class Note extends FlxSprite
 
 		var skin:String = texture;
 		if(texture.length < 1) {
-			skin = PlayState.SONG.arrowSkin;
+			skin = this.texture;
+			if(skin == null || skin.length < 1) {
+				if(PlayState.SONG != null) skin = PlayState.SONG.arrowSkin;
+			}
 			if(skin == null || skin.length < 1) {
 				skin = 'NOTE_assets-pixel';
 			}
@@ -292,19 +332,53 @@ class Note extends FlxSprite
 
 		var arraySkin:Array<String> = skin.split('/');
 		arraySkin[arraySkin.length-1] = prefix + arraySkin[arraySkin.length-1] + suffix;
+		var blahblah:String = arraySkin.join('/');
+
+		var sustainSkin:String = sustainTexture;
+		if(sustainSkin == null) sustainSkin = '';
+		var sustainBlahblah:String = '';
+		if(isSustainNote && sustainSkin.length > 0)
+		{
+			var arraySustainSkin:Array<String> = sustainSkin.split('/');
+			arraySustainSkin[arraySustainSkin.length-1] = prefix + arraySustainSkin[arraySustainSkin.length-1] + suffix;
+			sustainBlahblah = arraySustainSkin.join('/');
+		}
+		var sustainSheetCandidates:Array<String> = [];
+		if(isSustainNote)
+		{
+			if(sustainBlahblah.length > 0) sustainSheetCandidates.push(sustainBlahblah);
+
+			var defaultEnds:String = blahblah + 'ENDS';
+			if(sustainSheetCandidates.indexOf(defaultEnds) < 0) sustainSheetCandidates.push(defaultEnds);
+
+			var underscoredEnds:String = blahblah + '_ENDS';
+			if(sustainSheetCandidates.indexOf(underscoredEnds) < 0) sustainSheetCandidates.push(underscoredEnds);
+		}
+		var sustainSheet:String = (sustainSheetCandidates.length > 0) ? sustainSheetCandidates[0] : '';
 
 		var lastScaleX:Float = scale.x;
 		var lastScaleY:Float = scale.y;
-		var blahblah:String = arraySkin.join('/');
 		// Allow non-XML note skins placed in assets/shared/images/ArrowSkins/
 		// These are treated like the pixelUI sliced spritesheets (4x5 for taps, 4x2 for sustains).
-		var arrowSkinsBase:String = 'ArrowSkins/' + blahblah;
-		var arrowSkinsKey:String = isSustainNote ? (arrowSkinsBase + 'ENDS') : arrowSkinsBase;
+		var arrowSkinSheet:String = isSustainNote ? sustainSheet : blahblah;
+		if(isSustainNote && sustainSheetCandidates.length > 0)
+		{
+			for(candidate in sustainSheetCandidates)
+			{
+				var candidateAsset:String = Paths.getPath('images/ArrowSkins/' + candidate + '.png', IMAGE, 'shared');
+				if(OpenFlAssets.exists(candidateAsset, IMAGE))
+				{
+					arrowSkinSheet = candidate;
+					sustainSheet = candidate;
+					break;
+				}
+			}
+		}
+		var arrowSkinsKey:String = 'ArrowSkins/' + arrowSkinSheet;
 		var arrowSkinsAsset:String = Paths.getPath('images/' + arrowSkinsKey + '.png', IMAGE, 'shared');
 		var useArrowSkins:Bool = OpenFlAssets.exists(arrowSkinsAsset, IMAGE);
 		var sustainStretch:Float = 1;
 		if (isSustainNote) sustainStretch = (lastScaleX != 0) ? (lastScaleY / lastScaleX) : 1;
-
 		usesArrowSkins = useArrowSkins;
 		if(useArrowSkins) {
 			if(isSustainNote) {
@@ -325,7 +399,7 @@ class Note extends FlxSprite
 			antialiasing = false;
 
 			if(isSustainNote) {
-				// Re-apply the sustain stretch so pieces/end-caps keep their correct proportions.
+				// Keep sustain piece/endcap proportion when reloading ArrowSkins sustains.
 				scale.y *= sustainStretch;
 				lastScaleY = scale.y;
 				offsetX += lastNoteOffsetXForPixelAutoAdjusting;
@@ -334,12 +408,24 @@ class Note extends FlxSprite
 			}
 		}
 		else if(PlayState.isPixelStage) {
+			if(isSustainNote && sustainSheetCandidates.length > 0)
+			{
+				for(candidate in sustainSheetCandidates)
+				{
+					var pixelCandidateAsset:String = Paths.getPath('images/pixelUI/' + candidate + '.png', IMAGE);
+					if(OpenFlAssets.exists(pixelCandidateAsset, IMAGE))
+					{
+						sustainSheet = candidate;
+						break;
+					}
+				}
+			}
 			if(isSustainNote) {
-				loadGraphic(Paths.image('pixelUI/' + blahblah + 'ENDS'));
+				loadGraphic(Paths.image('pixelUI/' + sustainSheet));
 				width = width / 4;
 				height = height / 2;
 				originalHeightForCalcs = height;
-				loadGraphic(Paths.image('pixelUI/' + blahblah + 'ENDS'), true, Math.floor(width), Math.floor(height));
+				loadGraphic(Paths.image('pixelUI/' + sustainSheet), true, Math.floor(width), Math.floor(height));
 			} else {
 				loadGraphic(Paths.image('pixelUI/' + blahblah));
 				width = width / 4;

@@ -28,6 +28,10 @@ typedef SwagSong =
 
 	var arrowSkin:String;
 	var splashSkin:String;
+	var ?playerArrowSkin:String;
+	var ?playerArrowSkinEnds:String;
+	var ?opponentArrowSkin:String;
+	var ?opponentArrowSkinEnds:String;
 	var validScore:Bool;
 	// Enables Mechi-style camera override for this chart only (set via Chart Editor).
 	var ?mechiCam:Bool;
@@ -43,6 +47,10 @@ class Song
 	public var needsVoices:Bool = true;
 	public var arrowSkin:String;
 	public var splashSkin:String;
+	public var playerArrowSkin:String = '';
+	public var playerArrowSkinEnds:String = '';
+	public var opponentArrowSkin:String = '';
+	public var opponentArrowSkinEnds:String = '';
 	public var speed:Float = 1;
 	public var stage:String;
 	public var player1:String = 'bf';
@@ -56,6 +64,11 @@ class Song
 			songJson.gfVersion = songJson.player3;
 			songJson.player3 = null;
 		}
+
+		if(songJson.playerArrowSkin == null) songJson.playerArrowSkin = '';
+		if(songJson.playerArrowSkinEnds == null) songJson.playerArrowSkinEnds = '';
+		if(songJson.opponentArrowSkin == null) songJson.opponentArrowSkin = '';
+		if(songJson.opponentArrowSkinEnds == null) songJson.opponentArrowSkinEnds = '';
 
 		if(songJson.events == null)
 		{

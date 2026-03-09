@@ -74,6 +74,10 @@ class MainMenuState extends MusicBeatState
 	var camFollow:FlxObject;
 	var camFollowPos:FlxObject;
 	var debugKeys:Array<FlxKey>;
+	private static var quickNoteTestEnabled:Bool = true;
+	private static inline var QUICK_NOTE_TEST_FOLDER:String = 'tutorial';
+	private static inline var QUICK_NOTE_TEST_CHART:String = 'note-test';
+	private static inline var QUICK_NOTE_TEST_DIFFICULTY:Int = 1;
 
 	private var isButtonPressed:Bool = false;
 	private var lastHoverId:Int = -1;
@@ -745,6 +749,21 @@ class MainMenuState extends MusicBeatState
 				MusicBeatState.switchState(new TitleState());
 			}
 
+			#if desktop
+			if (FlxG.keys.justPressed.F8)
+			{
+				quickNoteTestEnabled = !quickNoteTestEnabled;
+				playMenuButtonSound(quickNoteTestEnabled ? 'scrollMenu' : 'cancelMenu', 1);
+				trace('Quick Note Test: ' + (quickNoteTestEnabled ? 'ENABLED' : 'DISABLED'));
+			}
+
+			if (quickNoteTestEnabled && FlxG.keys.justPressed.F7)
+			{
+				startQuickNoteTest();
+				return;
+			}
+			#end
+
 			if (FlxG.mouse.justPressed)
 				{
 					// If not in mouse-only mode, allow clicking a hovered item without changing selection on mere hover
@@ -923,6 +942,26 @@ class MainMenuState extends MusicBeatState
 			//spr.screenCenter(X);
 			//spr.x = spr.ID + -20;
 		});
+	}
+
+	private function startQuickNoteTest():Void
+	{
+		selectedSomethin = true;
+		playMenuButtonSound('confirmMenu', 1);
+
+		PlayState.curFolder = QUICK_NOTE_TEST_FOLDER;
+		PlayState.SONG = Song.loadFromJson(QUICK_NOTE_TEST_CHART, QUICK_NOTE_TEST_FOLDER);
+		if (PlayState.SONG == null)
+		{
+			selectedSomethin = false;
+			playMenuButtonSound('cancelMenu', 1);
+			trace('Quick Note Test chart missing/invalid: ' + QUICK_NOTE_TEST_FOLDER + '/' + QUICK_NOTE_TEST_CHART + ' | ' + Song.lastLoadError);
+			return;
+		}
+
+		PlayState.isStoryMode = false;
+		PlayState.storyDifficulty = QUICK_NOTE_TEST_DIFFICULTY;
+		LoadingState.loadAndSwitchState(new PlayState());
 	}
 
 	// Randomly schedule next glitch event with a delay range
