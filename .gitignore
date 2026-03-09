@@ -19,3 +19,6 @@ export/*
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+
+# exclude flp backups to reduce bloat
+FLPs/*/Backup
