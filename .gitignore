@@ -22,3 +22,6 @@ export/*
 
 # exclude flp backups to reduce bloat
 FLPs/*/Backup
+
+# stupid vscode project file it adds
+vscode-project.hxml
