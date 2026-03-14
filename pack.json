@@ -1,6 +1,6 @@
 {
-	"name": "Name",
-	"description": "Description",
-	"restart":false,
+	"name": "VS Cracker's Wither Storm Mod",
+	"description": "",
+	"restart":true,
 	"color": [170, 0, 255]
 }
